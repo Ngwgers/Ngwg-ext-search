@@ -27,6 +27,7 @@ The UTF-8 JSON object has this shape:
 {
   "schema": "ngwg-ext-search-v1",
   "version": 1,
+  "generatedAt": "2026-01-02T03:04:05.000Z",
   "items": [
     {
       "url": "/posts/hello/",
@@ -35,13 +36,14 @@ The UTF-8 JSON object has this shape:
       "description": "A short summary",
       "content": "Plain text from the article body",
       "tags": ["notes"],
-      "categories": ["journal"]
+      "categories": ["journal"],
+      "language": "en_US"
     }
   ]
 }
 ```
 
-Only `site.posts` are indexed, in Core order. Hidden posts are absent. HTML tags, comments, script/style blocks and common HTML entities are cleaned from text fields. Content truncation never splits a Unicode surrogate pair.
+Only published posts are indexed, in Core order. Entries are deduplicated by URL; the first post wins. Hidden, draft, and future-scheduled posts are absent, including when a preview build includes drafts in Core site data. `generatedAt` is the UTC generation time in RFC 3339 form. `language` is selected from the post's `lang`, then `language`, then the deployment language or theme default, and normalized to `lang_REGION` when a region is present. HTML tags, comments, script/style blocks and common HTML entities are cleaned from text fields. Content truncation never splits a Unicode surrogate pair.
 
 The output file is created exclusively; an existing file at the configured path is treated as a conflict. The plugin rejects absolute paths, lexical traversal and parent symlinks that resolve outside `public_dir`.
 

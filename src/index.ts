@@ -23,11 +23,13 @@ export type SearchItem = {
   content: string;
   tags: string[];
   categories: string[];
+  language: string;
 };
 
 export type SearchIndex = {
   schema: typeof SCHEMA;
   version: typeof VERSION;
+  generatedAt: string;
   items: SearchItem[];
 };
 
@@ -70,8 +72,12 @@ export function normalizeContentLength(value: unknown): number {
 }
 
 function stringList(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.map((item) => htmlText(item)).filter(Boolean);
+  const items = Array.isArray(value)
+    ? value
+    : typeof value === "string"
+      ? value.split(/[,，]/)
+      : [];
+  return items.map((item) => htmlText(item)).filter(Boolean);
 }
 
 function dateString(value: unknown): string {
@@ -79,23 +85,50 @@ function dateString(value: unknown): string {
   return htmlText(value);
 }
 
-export function buildSearchIndex(posts: SearchPost[], contentLength: unknown = DEFAULT_CONTENT_LENGTH): SearchIndex {
+function languageTag(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const parts = value.trim().split(/[.@]/, 1)[0].replace(/-/g, "_").split("_").filter(Boolean);
+  if (parts.length === 0 || !/^[a-z]+$/i.test(parts[0])) return "";
+  if (parts.length === 1) return parts[0].toLowerCase();
+  if (!/^[a-z0-9]+$/i.test(parts[1])) return parts[0].toLowerCase();
+  return `${parts[0].toLowerCase()}_${parts[1].toUpperCase()}`;
+}
+
+export function buildSearchIndex(
+  posts: SearchPost[],
+  contentLength: unknown = DEFAULT_CONTENT_LENGTH,
+  defaultLanguage?: unknown,
+): SearchIndex {
   const limit = normalizeContentLength(contentLength);
-  const items = posts.map((post): SearchItem => {
+  const generatedAt = new Date();
+  const seenUrls = new Set<string>();
+  const items: SearchItem[] = [];
+  for (const post of posts) {
     const meta = post?.meta ?? {};
+    if (meta.draft === true) continue;
+    if (meta.publish_at !== undefined && meta.publish_at !== null && meta.publish_at !== "") {
+      const publishAt = meta.publish_at instanceof Date
+        ? meta.publish_at.getTime()
+        : new Date(meta.publish_at as string | number).getTime();
+      if (!Number.isFinite(publishAt) || publishAt > generatedAt.getTime()) continue;
+    }
     const content = htmlText(post?.html ?? post?.body ?? "");
     const summary = htmlText(meta.description ?? post?.excerptHtml ?? post?.html ?? post?.body ?? "");
-    return {
-      url: htmlText(post?.url),
+    const url = htmlText(post?.url);
+    if (!url || seenUrls.has(url)) continue;
+    seenUrls.add(url);
+    items.push({
+      url,
       title: htmlText(meta.title ?? meta.slug ?? ""),
       date: dateString(meta.date),
       description: summary,
       content: truncateCodePoints(content, limit),
       tags: stringList(meta.tags),
-      categories: stringList(meta.categories),
-    };
-  }).filter((item) => item.url.length > 0);
-  return { schema: SCHEMA, version: VERSION, items };
+      categories: stringList(meta.categories ?? meta.category),
+      language: languageTag(meta.lang) || languageTag(meta.language) || languageTag(defaultLanguage),
+    });
+  }
+  return { schema: SCHEMA, version: VERSION, generatedAt: generatedAt.toISOString(), items };
 }
 
 function isWithin(root: string, target: string): boolean {
@@ -158,7 +191,7 @@ const helper = {
     const options = ctx?.options?.self ?? {};
     const indexPath = typeof options.indexPath === "string" ? options.indexPath : DEFAULT_INDEX_PATH;
     const contentLength = normalizeContentLength(options.contentLength);
-    const index = buildSearchIndex(env.site?.posts ?? [], contentLength);
+    const index = buildSearchIndex(env.site?.posts ?? [], contentLength, env.language ?? env.theme?.config?.default_language);
     const output = await writeSearchIndex(env.publicDir, indexPath, index);
     ctx?.log?.debug?.(`write ${output}`);
   },
