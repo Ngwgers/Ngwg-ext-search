@@ -1,0 +1,7 @@
+{
+  "name": "ngwg-ext-search",
+  "version": "0.1.0",
+  "description": "Optional Ngwg search index generator",
+  "type": "module",
+  "module": "src/index.ts"
+}
