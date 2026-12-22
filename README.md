@@ -11,11 +11,11 @@ plugins:
   search:
     url: ./plugins/ngwg-ext-search
     option:
-      indexPath: search-index.v1.json
+      indexPath: search-index.json
       contentLength: 2000
 ```
 
-The plugin is optional and generates the index when it is loaded. `indexPath` is relative to the configured `public_dir`, defaults to `search-index.v1.json`, and must stay inside that output directory. Nested paths are supported. `contentLength` caps each item's plain-text content by Unicode code points; it defaults to 2000 and is clamped to 0–20000.
+The plugin is optional and generates the index when it is loaded. `indexPath` is relative to the configured `public_dir`, defaults to `search-index.json`, and must stay inside that output directory. Nested paths are supported. `contentLength` caps each item's plain-text content by Unicode code points; it defaults to 2000 and is clamped to 0–20000.
 
 The helper publishes `site.extra.search.schema` and `site.extra.search.indexPath` for templates. The URL value starts with `/` and uses forward slashes.
 

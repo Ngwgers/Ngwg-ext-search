@@ -3,7 +3,7 @@ import { mkdir, realpath, writeFile } from "node:fs/promises";
 
 const SCHEMA = "ngwg-ext-search-v1" as const;
 const VERSION = 1 as const;
-const DEFAULT_INDEX_PATH = "search-index.v1.json";
+const DEFAULT_INDEX_PATH = "search-index.json";
 const DEFAULT_CONTENT_LENGTH = 2000;
 const MAX_CONTENT_LENGTH = 20000;
 
