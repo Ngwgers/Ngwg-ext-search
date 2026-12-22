@@ -1,0 +1,9 @@
+name: search
+version: 0.1.0
+entry: src/index.ts
+engines:
+  ngwg: ">=0.3.0 <0.4.0"
+description: "Optional static search index generator using the ngwg-ext-search-v1 contract"
+protocols:
+  - ngwg-helper-v1
+  - ngwg-option-v1
