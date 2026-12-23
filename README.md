@@ -50,3 +50,7 @@ The output file is created exclusively; an existing file at the configured path 
 ## License
 
 [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
+
+## License
+
+[GNU General Public License v3.0 (GPL-3.0)](LICENSE).
