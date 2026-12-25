@@ -191,7 +191,11 @@ const helper = {
     const options = ctx?.options?.self ?? {};
     const indexPath = typeof options.indexPath === "string" ? options.indexPath : DEFAULT_INDEX_PATH;
     const contentLength = normalizeContentLength(options.contentLength);
-    const index = buildSearchIndex(env.site?.posts ?? [], contentLength, env.language ?? env.theme?.config?.default_language);
+    const index = buildSearchIndex(
+      [...(env.site?.posts ?? []), ...(env.site?.pages ?? [])],
+      contentLength,
+      env.language ?? env.theme?.config?.default_language,
+    );
     const output = await writeSearchIndex(env.publicDir, indexPath, index);
     ctx?.log?.debug?.(`write ${output}`);
   },
