@@ -105,7 +105,7 @@ export function buildSearchIndex(
   const items: SearchItem[] = [];
   for (const post of posts) {
     const meta = post?.meta ?? {};
-    if (meta.draft === true) continue;
+    if (meta.hidden || meta.draft === true) continue;
     if (meta.publish_at !== undefined && meta.publish_at !== null && meta.publish_at !== "") {
       const publishAt = meta.publish_at instanceof Date
         ? meta.publish_at.getTime()
