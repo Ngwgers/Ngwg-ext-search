@@ -98,6 +98,7 @@ export function buildSearchIndex(
   posts: SearchPost[],
   contentLength: unknown = DEFAULT_CONTENT_LENGTH,
   defaultLanguage?: unknown,
+  indexHidden = false,
 ): SearchIndex {
   const limit = normalizeContentLength(contentLength);
   const generatedAt = new Date();
@@ -105,7 +106,7 @@ export function buildSearchIndex(
   const items: SearchItem[] = [];
   for (const post of posts) {
     const meta = post?.meta ?? {};
-    if (meta.hidden || meta.draft === true) continue;
+    if ((!indexHidden && meta.hidden) || meta.draft === true) continue;
     if (meta.publish_at !== undefined && meta.publish_at !== null && meta.publish_at !== "") {
       const publishAt = meta.publish_at instanceof Date
         ? meta.publish_at.getTime()
@@ -192,9 +193,14 @@ const helper = {
     const indexPath = typeof options.indexPath === "string" ? options.indexPath : DEFAULT_INDEX_PATH;
     const contentLength = normalizeContentLength(options.contentLength);
     const index = buildSearchIndex(
-      [...(env.site?.posts ?? []), ...(env.site?.pages ?? [])],
+      [
+        ...(env.site?.posts ?? []),
+        ...(options.index_hidden === true ? env.site?.hiddenPosts ?? [] : []),
+        ...(env.site?.pages ?? []),
+      ],
       contentLength,
       env.language ?? env.theme?.config?.default_language,
+      options.index_hidden === true,
     );
     const output = await writeSearchIndex(env.publicDir, indexPath, index);
     ctx?.log?.debug?.(`write ${output}`);
@@ -204,7 +210,7 @@ const helper = {
 const options = {
   name: "search-index-options",
   version: "1.0.0",
-  public: ["indexPath", "contentLength"],
+  public: ["indexPath", "contentLength", "index_hidden"],
   private: [],
   readShared: false,
 };
